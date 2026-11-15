@@ -1,0 +1,240 @@
+<Window x:Class="CppForge.Dialogs.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="选项" Width="860" Height="620" MinWidth="760" MinHeight="520" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource Bg.Panel}" Foreground="{DynamicResource Fg.Main}"
+        FontFamily="{StaticResource UiFont}" FontSize="13">
+    <Window.Resources>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+        </Style>
+        <Style x:Key="Row" TargetType="Grid">
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+        <Style x:Key="PageTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,14"/>
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Fg.Dim}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="MinHeight" Value="28"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Border.Main}" BorderThickness="0,1,0,0" Padding="16,10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="确定" IsDefault="True" Click="Ok_Click" Margin="0,0,8,0" MinWidth="72"/>
+                <Button Content="取消" IsCancel="True" MinWidth="72"/>
+            </StackPanel>
+        </Border>
+        <Border DockPanel.Dock="Left" Width="170" Background="{DynamicResource Bg.Chrome}" BorderBrush="{DynamicResource Border.Main}" BorderThickness="0,0,1,0">
+            <ListBox x:Name="Nav" Padding="6,8" SelectionChanged="Nav_SelectionChanged">
+                <ListBoxItem Tag="compiler" Content="编译器配置"/>
+                <ListBoxItem Tag="editor" Content="编辑器"/>
+                <ListBoxItem Tag="completion" Content="代码补全与提示"/>
+                <ListBoxItem Tag="snippets" Content="代码模板"/>
+                <ListBoxItem Tag="format" Content="代码格式化"/>
+                <ListBoxItem Tag="debug" Content="调试"/>
+                <ListBoxItem Tag="appearance" Content="外观"/>
+                <ListBoxItem Tag="tools" Content="外部工具"/>
+            </ListBox>
+        </Border>
+        <Grid Margin="20,16,20,8">
+            <!-- 编译器配置 -->
+            <DockPanel x:Name="PageCompiler">
+                <TextBlock DockPanel.Dock="Top" Text="编译器配置" Style="{StaticResource PageTitle}"/>
+                <DockPanel DockPanel.Dock="Left" Width="190" Margin="0,0,16,0">
+                    <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <Button Content="新建" Click="SetAdd_Click" Margin="0,0,6,6" MinWidth="54"/>
+                        <Button Content="复制" Click="SetCopy_Click" Margin="0,0,6,6" MinWidth="54"/>
+                        <Button Content="删除" Click="SetDelete_Click" Margin="0,0,6,6" MinWidth="54"/>
+                    </WrapPanel>
+                    <ListBox x:Name="SetList" SelectionChanged="SetList_SelectionChanged" BorderBrush="{DynamicResource Border.Main}" BorderThickness="1"/>
+                </DockPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="SetEditor">
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="96"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <TextBlock Text="配置名称" Style="{StaticResource Label}"/>
+                            <TextBox x:Name="SetName" Grid.Column="1" TextChanged="SetName_TextChanged"/>
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="96"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="编译器目录" Style="{StaticResource Label}"/>
+                            <TextBox x:Name="CompilerDir" Grid.Column="1" ToolTip="包含 g++.exe 的 bin 目录，留空则自动检测"/>
+                            <Button Grid.Column="2" Content="浏览…" Margin="8,0,0,0" Click="Browse_Click"/>
+                            <Button Grid.Column="3" Content="检测" Margin="6,0,0,0" Click="Detect_Click"/>
+                        </Grid>
+                        <TextBlock x:Name="CompilerInfo" Margin="96,-4,0,10" Style="{StaticResource Hint}"/>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="96"/><ColumnDefinition Width="130"/><ColumnDefinition Width="20"/><ColumnDefinition Width="70"/><ColumnDefinition Width="130"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="C++ 标准" Style="{StaticResource Label}"/>
+                            <ComboBox x:Name="CppStd" Grid.Column="1"/>
+                            <TextBlock Grid.Column="3" Text="C 标准" Style="{StaticResource Label}"/>
+                            <ComboBox x:Name="CStd" Grid.Column="4"/>
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="96"/><ColumnDefinition Width="130"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <TextBlock Text="优化级别" Style="{StaticResource Label}"/>
+                            <ComboBox x:Name="OptLevel" Grid.Column="1"/>
+                            <TextBlock Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Fg.Dim}" Text="调试（F5）时固定使用 -g3 -O0、不静态链接"/>
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="96"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <TextBlock Text="额外编译选项" Style="{StaticResource Label}"/>
+                            <TextBox x:Name="ExtraCompile" Grid.Column="1" ToolTip="例如 -DLOCAL -fexec-charset=GBK"/>
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="96"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <TextBlock Text="额外链接选项" Style="{StaticResource Label}"/>
+                            <TextBox x:Name="ExtraLink" Grid.Column="1" ToolTip="例如 -lgdi32 -lwinmm"/>
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="96"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <TextBlock Text="包含目录" Style="{StaticResource Label}"/>
+                            <TextBox x:Name="IncludeDirs" Grid.Column="1" ToolTip="多个目录用分号分隔（-I）"/>
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="96"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <TextBlock Text="库目录" Style="{StaticResource Label}"/>
+                            <TextBox x:Name="LibDirs" Grid.Column="1" ToolTip="多个目录用分号分隔（-L）"/>
+                        </Grid>
+                        <WrapPanel Margin="96,0,0,0">
+                            <CheckBox x:Name="Warnings" Content="显示警告 (-Wall -Wextra)" Margin="0,0,18,8"/>
+                            <CheckBox x:Name="StaticLink" Content="静态链接 (-static)" Margin="0,0,18,8"/>
+                            <CheckBox x:Name="DebugInfo" Content="调试配置（总是 -g3 -O0）" Margin="0,0,18,8"/>
+                        </WrapPanel>
+                        <Border Height="1" Background="{DynamicResource Border.Main}" Margin="0,8,0,10"/>
+                        <CheckBox x:Name="SaveBefore" Content="编译前自动保存所有文件"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- 编辑器 -->
+            <StackPanel x:Name="PageEditor" Visibility="Collapsed">
+                <TextBlock Text="编辑器" Style="{StaticResource PageTitle}"/>
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="96"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <TextBlock Text="字体" Style="{StaticResource Label}"/>
+                    <TextBox x:Name="FontFamilyBox" Grid.Column="1" ToolTip="可写多个字体，用逗号分隔，按顺序回退"/>
+                </Grid>
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="96"/><ColumnDefinition Width="130"/><ColumnDefinition Width="20"/><ColumnDefinition Width="80"/><ColumnDefinition Width="130"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="字号" Style="{StaticResource Label}"/>
+                    <ComboBox x:Name="FontSizeBox" Grid.Column="1"/>
+                    <TextBlock Grid.Column="3" Text="Tab 宽度" Style="{StaticResource Label}"/>
+                    <ComboBox x:Name="TabSizeBox" Grid.Column="4"/>
+                </Grid>
+                <WrapPanel Margin="96,4,0,0">
+                    <CheckBox x:Name="UseSpaces" Content="用空格代替 Tab" Margin="0,0,20,10"/>
+                    <CheckBox x:Name="WordWrap" Content="自动换行" Margin="0,0,20,10"/>
+                    <CheckBox x:Name="ShowWs" Content="显示空白字符" Margin="0,0,20,10"/>
+                </WrapPanel>
+                <Border Margin="0,12,0,0" Padding="12" CornerRadius="6" Background="{DynamicResource Bg.Editor}" BorderBrush="{DynamicResource Border.Main}" BorderThickness="1">
+                    <TextBlock x:Name="FontPreview" Text="int main() { printf(&quot;你好，世界\n&quot;); return 0; } // 0O1lI"/>
+                </Border>
+            </StackPanel>
+
+            <!-- 代码补全 -->
+            <StackPanel x:Name="PageCompletion" Visibility="Collapsed">
+                <TextBlock Text="代码补全与提示" Style="{StaticResource PageTitle}"/>
+                <TextBlock Style="{StaticResource Hint}" Text="代码补全由内置的 C/C++ 解析器提供：解析当前项目/文件夹中的源文件和头文件，识别结构体、类、继承、命名空间、typedef/using、宏、局部变量和常用 STL 容器。"/>
+                <CheckBox x:Name="AutoComplete" Content="输入标识符时自动弹出补全（Ctrl+Space 手动触发）" Margin="0,0,0,10"/>
+                <CheckBox x:Name="MemberCompletion" Content="输入 . -&gt; :: 后补全成员（结构体、类、STL 容器、命名空间）" Margin="0,0,0,10"/>
+                <CheckBox x:Name="ParamTips" Content="输入 ( 和 , 时显示函数参数提示（Ctrl+Shift+Space）" Margin="0,0,0,10"/>
+                <CheckBox x:Name="HoverInfo" Content="鼠标悬停显示符号的声明" Margin="0,0,0,10"/>
+                <CheckBox x:Name="CtrlClick" Content="Ctrl+单击 跳转到定义 / 打开头文件" Margin="0,0,0,10"/>
+            </StackPanel>
+
+            <!-- 代码模板 -->
+            <DockPanel x:Name="PageSnippets" Visibility="Collapsed">
+                <TextBlock DockPanel.Dock="Top" Text="代码模板" Style="{StaticResource PageTitle}"/>
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Text="在编辑器中输入模板名称后从补全列表选择即可插入；正文中的 $0 表示插入后光标所在位置。"/>
+                <DockPanel DockPanel.Dock="Left" Width="190" Margin="0,0,16,0">
+                    <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <Button Content="新建" Click="SnipAdd_Click" Margin="0,0,6,6" MinWidth="54"/>
+                        <Button Content="删除" Click="SnipDelete_Click" Margin="0,0,6,6" MinWidth="54"/>
+                        <Button Content="恢复默认" Click="SnipReset_Click" Margin="0,0,6,6"/>
+                    </WrapPanel>
+                    <ListBox x:Name="SnipList" SelectionChanged="SnipList_SelectionChanged" BorderBrush="{DynamicResource Border.Main}" BorderThickness="1"/>
+                </DockPanel>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="110"/>
+                    </Grid.RowDefinitions>
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="60"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <TextBlock Text="名称" Style="{StaticResource Label}"/>
+                        <TextBox x:Name="SnipName" Grid.Column="1" TextChanged="SnipField_Changed"/>
+                    </Grid>
+                    <Grid Grid.Row="1" Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="60"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <TextBlock Text="说明" Style="{StaticResource Label}"/>
+                        <TextBox x:Name="SnipDesc" Grid.Column="1" TextChanged="SnipField_Changed"/>
+                    </Grid>
+                    <TextBox x:Name="SnipBody" Grid.Row="2" AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap" VerticalContentAlignment="Top"
+                             FontFamily="Cascadia Mono, Consolas, Microsoft YaHei UI" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" TextChanged="SnipField_Changed"/>
+                    <TextBlock Grid.Row="3" Text="新建源文件模板（$0 为光标位置）" Margin="0,10,0,6"/>
+                    <TextBox x:Name="NewFileTpl" Grid.Row="4" AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap" VerticalContentAlignment="Top"
+                             FontFamily="Cascadia Mono, Consolas, Microsoft YaHei UI" VerticalScrollBarVisibility="Auto"/>
+                </Grid>
+            </DockPanel>
+
+            <!-- 格式化 -->
+            <StackPanel x:Name="PageFormat" Visibility="Collapsed">
+                <TextBlock Text="代码格式化" Style="{StaticResource PageTitle}"/>
+                <TextBlock x:Name="FormatterInfo" Style="{StaticResource Hint}"/>
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="140"/><ColumnDefinition Width="160"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="astyle 风格" Style="{StaticResource Label}"/>
+                    <ComboBox x:Name="FormatStyleBox" Grid.Column="1"/>
+                </Grid>
+                <CheckBox x:Name="PadOper" Content="内置格式化器：运算符两侧、逗号和分号后补空格" Margin="0,0,0,10"/>
+                <TextBlock Style="{StaticResource Hint}" Text="内置格式化器会按花括号层级重新缩进（case 标签、访问说明符、无花括号的单语句 if/for/while），规范 if/for/while 与括号之间的空格，去掉行尾空白，不改动字符串、注释和预处理续行。缩进宽度使用「编辑器」页的设置。"/>
+            </StackPanel>
+
+            <!-- 调试 -->
+            <StackPanel x:Name="PageDebug" Visibility="Collapsed">
+                <TextBlock Text="调试" Style="{StaticResource PageTitle}"/>
+                <CheckBox x:Name="HoverEval" Content="调试暂停时，鼠标悬停在变量上显示其值" Margin="0,0,0,10"/>
+                <CheckBox x:Name="CpuOnSignal" Content="程序收到信号（如段错误）且没有源码时自动打开 CPU 窗口" Margin="0,0,0,10"/>
+                <TextBlock Style="{StaticResource Hint}" Text="断点（含条件）和书签保存在配置目录的 marks.json 中；开始调试时会把项目中所有文件的断点发给 gdb，包括没有打开的文件。调试（F5）使用的 Debug 程序与运行（F10）使用的 Release 程序分开存放，互不覆盖。"/>
+            </StackPanel>
+
+            <!-- 外观 -->
+            <StackPanel x:Name="PageAppearance" Visibility="Collapsed">
+                <TextBlock Text="外观" Style="{StaticResource PageTitle}"/>
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="96"/><ColumnDefinition Width="150"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="主题" Style="{StaticResource Label}"/>
+                    <ComboBox x:Name="ThemeBox" Grid.Column="1"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- 外部工具 -->
+            <StackPanel x:Name="PageTools" Visibility="Collapsed">
+                <TextBlock Text="外部工具" Style="{StaticResource PageTitle}"/>
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="130"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="CMake (cmake.exe)" Style="{StaticResource Label}"/>
+                    <TextBox x:Name="CMakePathBox" Grid.Column="1" ToolTip="留空则在 PATH 和常见安装位置查找"/>
+                    <Button Grid.Column="2" Content="浏览…" Margin="8,0,0,0" Click="BrowseCMake_Click"/>
+                </Grid>
+                <Grid Style="{StaticResource Row}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="130"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="格式化工具" Style="{StaticResource Label}"/>
+                    <TextBox x:Name="AStylePathBox" Grid.Column="1" ToolTip="astyle.exe 或 clang-format.exe；留空则自动查找，找不到时使用内置格式化器"/>
+                    <Button Grid.Column="2" Content="浏览…" Margin="8,0,0,0" Click="BrowseAStyle_Click"/>
+                </Grid>
+                <TextBlock x:Name="ToolsInfo" Style="{StaticResource Hint}"/>
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -1,0 +1,175 @@
+<?xml version="1.0"?>
+<SyntaxDefinition name="C++-Dark" extensions=".c;.h;.cpp;.hpp;.cc;.cxx;.hh" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6A9955" fontStyle="italic"/>
+  <Color name="String" foreground="#CE9178"/>
+  <Color name="Char" foreground="#D7BA7D"/>
+  <Color name="Escape" foreground="#D7BA7D"/>
+  <Color name="Number" foreground="#B5CEA8"/>
+  <Color name="Keyword" foreground="#C586C0" fontWeight="bold"/>
+  <Color name="Type" foreground="#4EC9B0"/>
+  <Color name="Constant" foreground="#569CD6"/>
+  <Color name="Preprocessor" foreground="#E8A35A"/>
+  <Color name="Std" foreground="#DCDCAA"/>
+  <Color name="Function" foreground="#DCDCAA"/>
+  <Color name="Operator" foreground="#D4D4D4"/>
+  <RuleSet name="StringRules">
+    <Span color="Escape" begin="\\" end="."/>
+  </RuleSet>
+  <RuleSet>
+    <Span color="Comment" begin="//" />
+    <Span color="Comment" multiline="true" begin="/\*" end="\*/" />
+    <Span color="String" ruleSet="StringRules"><Begin>R?"</Begin><End>"</End></Span>
+    <Span color="Char" ruleSet="StringRules"><Begin>'</Begin><End>'</End></Span>
+    <Span color="Preprocessor" begin="^\s*\#\s*include" end="$">
+      <RuleSet>
+        <Span color="String" begin="&lt;" end="&gt;"/>
+        <Span color="String" begin="&quot;" end="&quot;"/>
+      </RuleSet>
+    </Span>
+    <Rule color="Preprocessor">^\s*\#\s*[a-z]+</Rule>
+    <Keywords color="Keyword">
+      <Word>alignas</Word>
+      <Word>alignof</Word>
+      <Word>asm</Word>
+      <Word>auto</Word>
+      <Word>break</Word>
+      <Word>case</Word>
+      <Word>catch</Word>
+      <Word>class</Word>
+      <Word>const</Word>
+      <Word>consteval</Word>
+      <Word>constexpr</Word>
+      <Word>constinit</Word>
+      <Word>const_cast</Word>
+      <Word>continue</Word>
+      <Word>co_await</Word>
+      <Word>co_return</Word>
+      <Word>co_yield</Word>
+      <Word>decltype</Word>
+      <Word>default</Word>
+      <Word>delete</Word>
+      <Word>do</Word>
+      <Word>dynamic_cast</Word>
+      <Word>else</Word>
+      <Word>enum</Word>
+      <Word>explicit</Word>
+      <Word>export</Word>
+      <Word>extern</Word>
+      <Word>for</Word>
+      <Word>friend</Word>
+      <Word>goto</Word>
+      <Word>if</Word>
+      <Word>inline</Word>
+      <Word>mutable</Word>
+      <Word>namespace</Word>
+      <Word>new</Word>
+      <Word>noexcept</Word>
+      <Word>operator</Word>
+      <Word>private</Word>
+      <Word>protected</Word>
+      <Word>public</Word>
+      <Word>register</Word>
+      <Word>reinterpret_cast</Word>
+      <Word>requires</Word>
+      <Word>return</Word>
+      <Word>sizeof</Word>
+      <Word>static</Word>
+      <Word>static_assert</Word>
+      <Word>static_cast</Word>
+      <Word>struct</Word>
+      <Word>switch</Word>
+      <Word>template</Word>
+      <Word>this</Word>
+      <Word>thread_local</Word>
+      <Word>throw</Word>
+      <Word>try</Word>
+      <Word>typedef</Word>
+      <Word>typeid</Word>
+      <Word>typename</Word>
+      <Word>union</Word>
+      <Word>using</Word>
+      <Word>virtual</Word>
+      <Word>volatile</Word>
+      <Word>while</Word>
+      <Word>concept</Word>
+      <Word>final</Word>
+      <Word>override</Word>
+    </Keywords>
+    <Keywords color="Type">
+      <Word>bool</Word>
+      <Word>char</Word>
+      <Word>char8_t</Word>
+      <Word>char16_t</Word>
+      <Word>char32_t</Word>
+      <Word>double</Word>
+      <Word>float</Word>
+      <Word>int</Word>
+      <Word>long</Word>
+      <Word>short</Word>
+      <Word>signed</Word>
+      <Word>unsigned</Word>
+      <Word>void</Word>
+      <Word>wchar_t</Word>
+      <Word>size_t</Word>
+      <Word>ptrdiff_t</Word>
+      <Word>int8_t</Word>
+      <Word>int16_t</Word>
+      <Word>int32_t</Word>
+      <Word>int64_t</Word>
+      <Word>uint8_t</Word>
+      <Word>uint16_t</Word>
+      <Word>uint32_t</Word>
+      <Word>uint64_t</Word>
+      <Word>string</Word>
+      <Word>vector</Word>
+      <Word>map</Word>
+      <Word>set</Word>
+      <Word>unordered_map</Word>
+      <Word>unordered_set</Word>
+      <Word>pair</Word>
+      <Word>queue</Word>
+      <Word>stack</Word>
+      <Word>deque</Word>
+      <Word>list</Word>
+      <Word>priority_queue</Word>
+      <Word>array</Word>
+      <Word>bitset</Word>
+      <Word>tuple</Word>
+      <Word>optional</Word>
+      <Word>variant</Word>
+      <Word>FILE</Word>
+    </Keywords>
+    <Keywords color="Constant">
+      <Word>true</Word>
+      <Word>false</Word>
+      <Word>nullptr</Word>
+      <Word>NULL</Word>
+      <Word>EOF</Word>
+    </Keywords>
+    <Keywords color="Std">
+      <Word>std</Word>
+      <Word>cin</Word>
+      <Word>cout</Word>
+      <Word>cerr</Word>
+      <Word>endl</Word>
+      <Word>printf</Word>
+      <Word>scanf</Word>
+      <Word>puts</Word>
+      <Word>getchar</Word>
+      <Word>putchar</Word>
+      <Word>malloc</Word>
+      <Word>free</Word>
+      <Word>memset</Word>
+      <Word>memcpy</Word>
+      <Word>strlen</Word>
+      <Word>strcmp</Word>
+      <Word>sort</Word>
+      <Word>min</Word>
+      <Word>max</Word>
+      <Word>swap</Word>
+    </Keywords>
+    <Rule color="Function">\b[A-Za-z_]\w*(?=\s*\()</Rule>
+    <Rule color="Number">\b0[xX][0-9a-fA-F']+[uUlL]*\b|\b0[bB][01']+[uUlL]*\b|(\b\d[\d']*\.?\d*|\.\d+)([eE][+-]?\d+)?[fFuUlL]*\b</Rule>
+    <Rule color="Operator">[?,.;()\[\]{}+\-/%*&lt;&gt;^=~!|&amp;:]+</Rule>
+  </RuleSet>
+</SyntaxDefinition>

@@ -1,0 +1,637 @@
+<Window x:Class="CppForge.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:CppForge"
+        Title="铸码 C++" Width="1280" Height="800" MinWidth="760" MinHeight="480"
+        Icon="Assets/app.ico" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Bg.Window}" Foreground="{DynamicResource Fg.Main}"
+        FontFamily="{StaticResource UiFont}" FontSize="13"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <Style x:Key="Sep" TargetType="Border">
+            <Setter Property="Width" Value="1"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Margin" Value="6,0"/>
+            <Setter Property="Background" Value="{DynamicResource Border.Main}"/>
+        </Style>
+        <Style x:Key="MenuIcon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 菜单 -->
+        <Menu Grid.Row="0" Padding="4,2">
+            <MenuItem Header="文件(_F)">
+                <MenuItem Header="新建源文件" InputGestureText="Ctrl+N" Click="New_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xE8A5;"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="新建项目…" Click="NewProject_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xE8F4;"/></MenuItem.Icon>
+                </MenuItem>
+                <Separator/>
+                <MenuItem Header="打开文件…" InputGestureText="Ctrl+O" Click="Open_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xE8E5;"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="打开项目…" Click="OpenProject_Click"/>
+                <MenuItem Header="打开文件夹…" Click="OpenFolder_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xE838;"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem x:Name="RecentFilesMenu" Header="最近打开的文件" SubmenuOpened="RecentFiles_Opened">
+                    <MenuItem Header="（无）" IsEnabled="False"/>
+                </MenuItem>
+                <MenuItem x:Name="RecentProjectsMenu" Header="最近的项目" SubmenuOpened="RecentProjects_Opened">
+                    <MenuItem Header="（无）" IsEnabled="False"/>
+                </MenuItem>
+                <Separator/>
+                <MenuItem Header="保存" InputGestureText="Ctrl+S" Click="Save_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xE74E;"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="另存为…" InputGestureText="Ctrl+Shift+S" Click="SaveAs_Click"/>
+                <MenuItem Header="全部保存" InputGestureText="Ctrl+Alt+S" Click="SaveAll_Click"/>
+                <Separator/>
+                <MenuItem Header="关闭" InputGestureText="Ctrl+W" Click="Close_Click"/>
+                <MenuItem Header="全部关闭" Click="CloseAll_Click"/>
+                <MenuItem Header="关闭项目" Click="CloseProject_Click"/>
+                <Separator/>
+                <MenuItem Header="退出" InputGestureText="Alt+F4" Click="Exit_Click"/>
+            </MenuItem>
+            <MenuItem Header="编辑(_E)">
+                <MenuItem Header="撤销" InputGestureText="Ctrl+Z" Click="Undo_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xE7A7;"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="重做" InputGestureText="Ctrl+Y" Click="Redo_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xE7A6;"/></MenuItem.Icon>
+                </MenuItem>
+                <Separator/>
+                <MenuItem Header="剪切" InputGestureText="Ctrl+X" Click="Cut_Click"/>
+                <MenuItem Header="复制" InputGestureText="Ctrl+C" Click="Copy_Click"/>
+                <MenuItem Header="粘贴" InputGestureText="Ctrl+V" Click="Paste_Click"/>
+                <MenuItem Header="全选" InputGestureText="Ctrl+A" Click="SelectAll_Click"/>
+                <Separator/>
+                <MenuItem Header="注释/取消注释" InputGestureText="Ctrl+/" Click="Comment_Click"/>
+                <MenuItem Header="复制当前行" InputGestureText="Ctrl+D" Click="Duplicate_Click"/>
+                <MenuItem Header="格式化代码" InputGestureText="Ctrl+Shift+A" Click="Format_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xE8E4;"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="重命名符号…" InputGestureText="Shift+F6" Click="Rename_Click"/>
+                <MenuItem Header="代码补全" InputGestureText="Ctrl+Space" Click="Complete_Click"/>
+                <MenuItem Header="参数提示" InputGestureText="Ctrl+Shift+Space" Click="ParamTip_Click"/>
+                <Separator/>
+                <MenuItem Header="切换书签" InputGestureText="Ctrl+F2" Click="ToggleBookmark_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xE8A4;"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="下一个书签" InputGestureText="F2" Click="NextBookmark_Click"/>
+                <MenuItem Header="上一个书签" InputGestureText="Shift+F2" Click="PrevBookmark_Click"/>
+                <MenuItem Header="清除当前文件书签" Click="ClearBookmarks_Click"/>
+            </MenuItem>
+            <MenuItem Header="搜索(_S)">
+                <MenuItem Header="查找…" InputGestureText="Ctrl+F" Click="Find_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xE721;"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="替换…" InputGestureText="Ctrl+H" Click="Replace_Click"/>
+                <MenuItem Header="查找下一个" InputGestureText="F3" Click="FindNext_Click"/>
+                <MenuItem Header="查找上一个" InputGestureText="Shift+F3" Click="FindPrev_Click"/>
+                <MenuItem Header="在文件中查找…" InputGestureText="Ctrl+Shift+F" Click="FindInFiles_Click"/>
+                <Separator/>
+                <MenuItem Header="跳转到定义" InputGestureText="Ctrl+单击" Click="GotoDef_Click"/>
+                <MenuItem Header="跳转到声明" Click="GotoDecl_Click"/>
+                <MenuItem Header="跳转到行…" InputGestureText="Ctrl+G" Click="GoToLine_Click"/>
+            </MenuItem>
+            <MenuItem Header="视图(_V)">
+                <MenuItem x:Name="ViewSideMenu" Header="侧边栏（资源管理器 / 结构）" IsCheckable="True" IsChecked="True" Click="ToggleSide_Click"/>
+                <MenuItem x:Name="ViewBottomMenu" Header="底部面板" IsCheckable="True" IsChecked="True" Click="ToggleBottom_Click"/>
+                <MenuItem Header="结构（类浏览器）" Click="ShowOutline_Click"/>
+                <MenuItem Header="TODO 列表" Click="ShowTodo_Click"/>
+                <MenuItem Header="书签列表" Click="ShowBookmarks_Click"/>
+                <Separator/>
+                <MenuItem x:Name="DarkMenu" Header="深色主题" Click="DarkTheme_Click"/>
+                <MenuItem x:Name="LightMenu" Header="浅色主题" Click="LightTheme_Click"/>
+                <MenuItem x:Name="WhitespaceMenu" Header="显示空白字符" IsCheckable="True" Click="Whitespace_Click"/>
+                <Separator/>
+                <MenuItem Header="放大字体" InputGestureText="Ctrl+=" Click="ZoomIn_Click"/>
+                <MenuItem Header="缩小字体" InputGestureText="Ctrl+-" Click="ZoomOut_Click"/>
+            </MenuItem>
+            <MenuItem Header="项目(_P)">
+                <MenuItem Header="新建项目…" Click="NewProject_Click"/>
+                <MenuItem Header="打开项目…" Click="OpenProject_Click"/>
+                <Separator/>
+                <MenuItem Header="新建文件并加入项目…" Click="ProjectNewFile_Click"/>
+                <MenuItem Header="添加现有文件…" Click="ProjectAddFile_Click"/>
+                <MenuItem Header="把当前文件加入项目" Click="ProjectAddCurrent_Click"/>
+                <MenuItem Header="从项目移除当前文件" Click="ProjectRemoveCurrent_Click"/>
+                <Separator/>
+                <MenuItem Header="项目选项…" Click="ProjectOptions_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xE90F;"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="生成 Makefile.win" Click="GenMakefile_Click"/>
+                <MenuItem Header="生成 CMakeLists.txt" Click="GenCMake_Click"/>
+                <Separator/>
+                <MenuItem Header="关闭项目" Click="CloseProject_Click"/>
+            </MenuItem>
+            <MenuItem Header="运行(_R)">
+                <MenuItem Header="编译" InputGestureText="F9" Click="Compile_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xE90F;" Foreground="{DynamicResource Icon.Compile}"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="运行" InputGestureText="F10" Click="Run_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xE768;"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="编译并运行" InputGestureText="F11" Click="CompileRun_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xE945;"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="全部重新编译" InputGestureText="F12" Click="Rebuild_Click"/>
+                <Separator/>
+                <MenuItem Header="停止运行" Click="StopRun_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xE71A;"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="运行参数…" Click="RunArgs_Click"/>
+                <MenuItem Header="清除生成文件" Click="Clean_Click"/>
+            </MenuItem>
+            <MenuItem Header="调试(_D)">
+                <MenuItem Header="开始调试 / 继续" InputGestureText="F5" Click="Debug_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xEBE8;"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="暂停" InputGestureText="F6" Click="Pause_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xE769;"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="停止调试" InputGestureText="Shift+F5" Click="DebugStop_Click"/>
+                <Separator/>
+                <MenuItem Header="单步跳过" InputGestureText="F7" Click="StepOver_Click"/>
+                <MenuItem Header="单步进入" InputGestureText="F8" Click="StepInto_Click"/>
+                <MenuItem Header="单步跳出" InputGestureText="Shift+F8" Click="StepOut_Click"/>
+                <MenuItem Header="运行到光标处" InputGestureText="Ctrl+F10" Click="RunToCursor_Click"/>
+                <MenuItem Header="单步执行一条指令" Click="StepInstruction_Click"/>
+                <Separator/>
+                <MenuItem Header="切换断点" InputGestureText="F4" Click="ToggleBp_Click"/>
+                <MenuItem Header="断点条件…" Click="BpCondition_Click"/>
+                <MenuItem Header="清除所有断点" Click="ClearBp_Click"/>
+                <Separator/>
+                <MenuItem Header="添加监视…" Click="AddWatch_Click"/>
+                <MenuItem Header="CPU 窗口（寄存器 / 反汇编）" Click="ShowCpu_Click"/>
+                <MenuItem Header="内存查看" Click="ShowMemory_Click"/>
+            </MenuItem>
+            <MenuItem Header="工具(_T)">
+                <MenuItem Header="选项…" Click="Settings_Click">
+                    <MenuItem.Icon><TextBlock Style="{StaticResource MenuIcon}" Text="&#xE713;"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="编译器配置…" Click="SettingsCompiler_Click"/>
+                <MenuItem Header="代码模板…" Click="SettingsSnippets_Click"/>
+                <Separator/>
+                <MenuItem Header="在资源管理器中打开所在文件夹" Click="Reveal_Click"/>
+                <MenuItem Header="在此处打开命令行" Click="Terminal_Click"/>
+                <MenuItem Header="打开配置目录" Click="ConfigDir_Click"/>
+            </MenuItem>
+            <MenuItem Header="帮助(_H)">
+                <MenuItem Header="快捷键一览" Click="Shortcuts_Click"/>
+                <MenuItem Header="关于 铸码 C++" Click="About_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- 工具栏 -->
+        <Border Grid.Row="1" Background="{DynamicResource Bg.Chrome}" BorderBrush="{DynamicResource Border.Main}" BorderThickness="0,0,0,1" Padding="6,3">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="&#xE90F;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" Foreground="{DynamicResource Fg.Dim}" Margin="0,0,6,0"/>
+                    <ComboBox x:Name="CompilerSetBox" Width="170" Height="26" Margin="0,0,10,0" ToolTip="编译器配置（工具 → 编译器配置）" SelectionChanged="CompilerSetBox_SelectionChanged"/>
+                    <Border CornerRadius="10" Padding="10,3" Background="{DynamicResource Accent.Soft}" Margin="0,0,6,0">
+                        <TextBlock x:Name="ModeText" Text="单文件模式" FontSize="12" Foreground="{DynamicResource Accent}"/>
+                    </Border>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource ToolButton}" Content="&#xE8A5;" ToolTip="新建 (Ctrl+N)" Click="New_Click"/>
+                    <Button Style="{StaticResource ToolButton}" Content="&#xE8E5;" ToolTip="打开 (Ctrl+O)" Click="Open_Click"/>
+                    <Button Style="{StaticResource ToolButton}" Content="&#xE74E;" ToolTip="保存 (Ctrl+S)" Click="Save_Click"/>
+                    <Button Style="{StaticResource ToolButton}" Content="&#xEA35;" ToolTip="全部保存 (Ctrl+Alt+S)" Click="SaveAll_Click"/>
+                    <Border Style="{StaticResource Sep}"/>
+                    <Button Style="{StaticResource ToolButton}" Content="&#xE7A7;" ToolTip="撤销 (Ctrl+Z)" Click="Undo_Click"/>
+                    <Button Style="{StaticResource ToolButton}" Content="&#xE7A6;" ToolTip="重做 (Ctrl+Y)" Click="Redo_Click"/>
+                    <Button Style="{StaticResource ToolButton}" Content="&#xE721;" ToolTip="查找 (Ctrl+F)" Click="Find_Click"/>
+                    <Button Style="{StaticResource ToolButton}" Content="&#xE8E4;" ToolTip="格式化代码 (Ctrl+Shift+A)" Click="Format_Click"/>
+                    <Border Style="{StaticResource Sep}"/>
+                    <Button x:Name="BtnCompile" Style="{StaticResource ToolButton}" Content="&#xE90F;" ToolTip="编译 (F9)" Click="Compile_Click" Foreground="{DynamicResource Icon.Compile}"/>
+                    <Button x:Name="BtnRun" Style="{StaticResource ToolButton}" Content="&#xE768;" ToolTip="运行 (F10)" Click="Run_Click" Foreground="{DynamicResource Msg.Ok}"/>
+                    <Button x:Name="BtnCompileRun" Style="{StaticResource ToolButton}" Content="&#xE945;" ToolTip="编译并运行 (F11)" Click="CompileRun_Click" Foreground="{DynamicResource Accent}"/>
+                    <Button x:Name="BtnStopRun" Style="{StaticResource ToolButton}" Content="&#xE71A;" ToolTip="停止运行" Click="StopRun_Click" Foreground="{DynamicResource Msg.Error}"/>
+                    <Border Style="{StaticResource Sep}"/>
+                    <Button x:Name="BtnDebug" Style="{StaticResource ToolButton}" Content="&#xEBE8;" ToolTip="开始调试 / 继续 (F5)" Click="Debug_Click"/>
+                    <Button x:Name="BtnPause" Style="{StaticResource ToolButton}" Content="&#xE769;" ToolTip="暂停 (F6)" Click="Pause_Click"/>
+                    <Button x:Name="BtnStepOver" Style="{StaticResource ToolButton}" Content="&#xE7EE;" ToolTip="单步跳过 (F7)" Click="StepOver_Click"/>
+                    <Button x:Name="BtnStepInto" Style="{StaticResource ToolButton}" Content="&#xE74B;" ToolTip="单步进入 (F8)" Click="StepInto_Click"/>
+                    <Button x:Name="BtnStepOut" Style="{StaticResource ToolButton}" Content="&#xE74A;" ToolTip="单步跳出 (Shift+F8)" Click="StepOut_Click"/>
+                    <Button x:Name="BtnDebugStop" Style="{StaticResource ToolButton}" Content="&#xE73B;" ToolTip="停止调试 (Shift+F5)" Click="DebugStop_Click"/>
+                    <Border Style="{StaticResource Sep}"/>
+                    <Button Style="{StaticResource ToolButton}" Content="&#xE713;" ToolTip="选项" Click="Settings_Click"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- 主体 -->
+        <Grid Grid.Row="2" x:Name="BodyGrid">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="SideCol" Width="240" MinWidth="0"/>
+                <ColumnDefinition x:Name="SideSplitCol" Width="1"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 侧边栏：资源管理器 / 结构 -->
+            <Border Grid.Column="0" Background="{DynamicResource Bg.Panel}">
+                <TabControl x:Name="SideTabs" Style="{StaticResource PanelTabControl}">
+                    <TabItem x:Name="ExplorerTab" Header="资源管理器" Style="{StaticResource PanelTab}">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Width="26" Height="24" FontSize="12" Content="&#xE72C;" ToolTip="刷新" Click="RefreshTree_Click" Margin="0,0,6,0"/>
+                                <TextBlock x:Name="SideHeader" Text="资源管理器" Style="{StaticResource PanelHeader}"/>
+                            </DockPanel>
+                            <Grid>
+                                <TreeView x:Name="FileTree" Padding="4,0" MouseDoubleClick="FileTree_DoubleClick" KeyDown="FileTree_KeyDown">
+                                    <TreeView.ItemContainerStyle>
+                                        <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                                            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                                        </Style>
+                                    </TreeView.ItemContainerStyle>
+                                    <TreeView.ItemTemplate>
+                                        <HierarchicalDataTemplate DataType="{x:Type local:FileNode}" ItemsSource="{Binding Children}">
+                                            <StackPanel Orientation="Horizontal" ToolTip="{Binding FullPath}">
+                                                <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="13" Margin="0,0,6,0"
+                                                           VerticalAlignment="Center" Foreground="{Binding GlyphBrush}"/>
+                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </HierarchicalDataTemplate>
+                                    </TreeView.ItemTemplate>
+                                    <TreeView.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="打开" Click="TreeOpen_Click"/>
+                                            <MenuItem Header="文件编译选项…" Click="TreeFileOptions_Click"/>
+                                            <MenuItem Header="从项目移除" Click="TreeRemove_Click"/>
+                                            <MenuItem Header="在资源管理器中显示" Click="TreeReveal_Click"/>
+                                        </ContextMenu>
+                                    </TreeView.ContextMenu>
+                                </TreeView>
+                                <TextBlock x:Name="TreeEmpty" TextWrapping="Wrap" Margin="16" Foreground="{DynamicResource Fg.Dim}"
+                                           Text="还没有打开项目或文件夹。&#x0a;&#x0a;使用「文件 → 打开文件夹」或「新建项目」开始。"/>
+                            </Grid>
+                        </DockPanel>
+                    </TabItem>
+                    <TabItem x:Name="OutlineTab" Header="结构" Style="{StaticResource PanelTab}">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="8,6,8,4">
+                                <ComboBox x:Name="OutlineScope" DockPanel.Dock="Right" Width="92" Height="26" Margin="6,0,0,0" SelectionChanged="OutlineScope_Changed">
+                                    <ComboBoxItem Content="当前文件" IsSelected="True"/>
+                                    <ComboBoxItem Content="整个项目"/>
+                                </ComboBox>
+                                <TextBox x:Name="OutlineFilter" Height="26" ToolTip="按名称过滤" TextChanged="OutlineFilter_Changed"/>
+                            </DockPanel>
+                            <TreeView x:Name="OutlineTree" Padding="4,0" MouseDoubleClick="OutlineTree_DoubleClick" KeyDown="OutlineTree_KeyDown">
+                                <TreeView.ItemContainerStyle>
+                                    <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                                        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                                    </Style>
+                                </TreeView.ItemContainerStyle>
+                                <TreeView.ItemTemplate>
+                                    <HierarchicalDataTemplate DataType="{x:Type local:SymbolNode}" ItemsSource="{Binding Children}">
+                                        <StackPanel Orientation="Horizontal" ToolTip="{Binding Tip}">
+                                            <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,0,6,0"
+                                                       VerticalAlignment="Center" Foreground="{Binding GlyphBrush}"/>
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding Detail}" VerticalAlignment="Center" Margin="6,0,0,0" Foreground="{DynamicResource Fg.Dim}" FontSize="11.5"/>
+                                        </StackPanel>
+                                    </HierarchicalDataTemplate>
+                                </TreeView.ItemTemplate>
+                            </TreeView>
+                        </DockPanel>
+                    </TabItem>
+                </TabControl>
+            </Border>
+            <GridSplitter Grid.Column="1" Width="5" Margin="-2,0" HorizontalAlignment="Stretch" Background="Transparent" Panel.ZIndex="2"/>
+            <Border Grid.Column="1" Background="{DynamicResource Border.Main}"/>
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="80"/>
+                    <RowDefinition x:Name="BottomSplitRow" Height="1"/>
+                    <RowDefinition x:Name="BottomRow" Height="230" MinHeight="0"/>
+                </Grid.RowDefinitions>
+
+                <!-- 编辑区 -->
+                <Grid Grid.Row="0">
+                    <TabControl x:Name="DocTabs" Style="{StaticResource DocTabControl}" SelectionChanged="DocTabs_SelectionChanged"/>
+                    <Border x:Name="Welcome" Background="{DynamicResource Bg.Editor}">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520">
+                            <Image Source="Assets/app.png" Width="96" Height="96" HorizontalAlignment="Center"/>
+                            <TextBlock Text="铸码 C++" FontSize="30" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,2"/>
+                            <TextBlock Text="轻量级 C/C++ 集成开发环境 · 基于 MinGW-w64" Foreground="{DynamicResource Fg.Dim}" HorizontalAlignment="Center"/>
+                            <WrapPanel HorizontalAlignment="Center" Margin="0,24,0,0">
+                                <Button Content="新建源文件" Click="New_Click" Margin="6"/>
+                                <Button Content="打开文件…" Click="Open_Click" Margin="6"/>
+                                <Button Content="新建项目…" Click="NewProject_Click" Margin="6"/>
+                                <Button Content="打开项目…" Click="OpenProject_Click" Margin="6"/>
+                            </WrapPanel>
+                            <TextBlock Text="最近打开" Foreground="{DynamicResource Fg.Dim}" Margin="6,22,0,6" x:Name="RecentHeader"/>
+                            <ItemsControl x:Name="RecentList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Margin="6,3" Cursor="Hand" Foreground="{DynamicResource Accent}" MouseLeftButtonUp="RecentItem_Click" Tag="{Binding}"
+                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding}">
+                                            <Run Text="{Binding Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Margin="6,22,0,0" Foreground="{DynamicResource Fg.Dim}" FontSize="12" TextWrapping="Wrap"
+                                       Text="F9 编译 · F10 运行 · F11 编译并运行 · F5 调试 · F4 断点"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <GridSplitter Grid.Row="1" Height="5" Margin="0,-2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" Panel.ZIndex="2"/>
+                <Border Grid.Row="1" Background="{DynamicResource Border.Main}"/>
+
+                <!-- 底部面板 -->
+                <Border Grid.Row="2" Background="{DynamicResource Bg.Panel}">
+                    <TabControl x:Name="BottomTabs" Style="{StaticResource PanelTabControl}">
+                        <TabItem x:Name="LogTab" Header="编译日志" Style="{StaticResource PanelTab}">
+                            <TextBox x:Name="LogBox" Style="{StaticResource LogBox}"/>
+                        </TabItem>
+                        <TabItem x:Name="ProblemTab" Style="{StaticResource PanelTab}">
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="问题"/>
+                                    <Border x:Name="ProblemBadge" CornerRadius="7" Background="{DynamicResource Msg.Error}" Padding="5,0" Margin="6,0,0,0" Visibility="Collapsed">
+                                        <TextBlock x:Name="ProblemCount" Text="0" FontSize="11" Foreground="White"/>
+                                    </Border>
+                                </StackPanel>
+                            </TabItem.Header>
+                            <ListBox x:Name="ProblemList" MouseDoubleClick="ProblemList_DoubleClick" KeyDown="ProblemList_KeyDown" Padding="4">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="24"/>
+                                                <ColumnDefinition Width="48"/>
+                                                <ColumnDefinition Width="160"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" x:Name="Ico"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding KindText}" x:Name="Kind"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Location}" Foreground="{DynamicResource Fg.Dim}" TextTrimming="CharacterEllipsis" ToolTip="{Binding File}"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding Message}" TextWrapping="Wrap"/>
+                                        </Grid>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Kind}" Value="Error">
+                                                <Setter TargetName="Ico" Property="Foreground" Value="{DynamicResource Msg.Error}"/>
+                                                <Setter TargetName="Kind" Property="Foreground" Value="{DynamicResource Msg.Error}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Kind}" Value="Warning">
+                                                <Setter TargetName="Ico" Property="Foreground" Value="{DynamicResource Msg.Warning}"/>
+                                                <Setter TargetName="Kind" Property="Foreground" Value="{DynamicResource Msg.Warning}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Kind}" Value="Note">
+                                                <Setter TargetName="Ico" Property="Foreground" Value="{DynamicResource Msg.Note}"/>
+                                                <Setter TargetName="Kind" Property="Foreground" Value="{DynamicResource Msg.Note}"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </TabItem>
+                        <TabItem x:Name="OutputTab" Header="运行/输出" Style="{StaticResource PanelTab}">
+                            <TextBox x:Name="OutputBox" Style="{StaticResource LogBox}"/>
+                        </TabItem>
+                        <TabItem x:Name="SearchTab" Header="搜索结果" Style="{StaticResource PanelTab}">
+                            <DockPanel>
+                                <TextBlock x:Name="SearchSummary" DockPanel.Dock="Top" Style="{StaticResource PanelHeader}" Text="使用「搜索 → 在文件中查找」(Ctrl+Shift+F)"/>
+                                <ListBox x:Name="SearchList" Padding="4,0" MouseDoubleClick="SearchList_DoubleClick" KeyDown="SearchList_KeyDown"
+                                         VirtualizingPanel.IsVirtualizing="True">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="180"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Location}" Foreground="{DynamicResource Accent}" TextTrimming="CharacterEllipsis" ToolTip="{Binding File}"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Preview}" FontFamily="Cascadia Mono, Consolas, Microsoft YaHei UI" TextTrimming="CharacterEllipsis"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </TabItem>
+                        <TabItem x:Name="TodoTab" Header="TODO" Style="{StaticResource PanelTab}">
+                            <DockPanel>
+                                <DockPanel DockPanel.Dock="Top">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Width="26" Height="24" FontSize="12" Content="&#xE72C;" ToolTip="重新扫描" Click="RefreshTodo_Click" Margin="0,0,6,0"/>
+                                    <TextBlock x:Name="TodoSummary" Style="{StaticResource PanelHeader}" Text="TODO / FIXME 注释"/>
+                                </DockPanel>
+                                <ListBox x:Name="TodoList" Padding="4,0" MouseDoubleClick="TodoList_DoubleClick">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="64"/>
+                                                    <ColumnDefinition Width="160"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Tag}" Foreground="{DynamicResource Msg.Warning}" FontWeight="SemiBold"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Location}" Foreground="{DynamicResource Fg.Dim}" TextTrimming="CharacterEllipsis" ToolTip="{Binding File}"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Text}" TextTrimming="CharacterEllipsis"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </TabItem>
+                        <TabItem x:Name="BookmarkTab" Header="书签" Style="{StaticResource PanelTab}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Style="{StaticResource PanelHeader}" Text="书签（Ctrl+F2 切换，F2 / Shift+F2 跳转，双击打开）"/>
+                                <ListBox x:Name="BookmarkList" Padding="4,0" MouseDoubleClick="BookmarkList_DoubleClick" KeyDown="BookmarkList_KeyDown">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="180"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Location}" Foreground="{DynamicResource Accent}" ToolTip="{Binding File}"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Preview}" FontFamily="Cascadia Mono, Consolas, Microsoft YaHei UI" TextTrimming="CharacterEllipsis"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </TabItem>
+                        <TabItem x:Name="DebugTab" Header="调试" Style="{StaticResource PanelTab}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*"/>
+                                    <ColumnDefinition Width="1"/>
+                                    <ColumnDefinition Width="1.5*"/>
+                                    <ColumnDefinition Width="1"/>
+                                    <ColumnDefinition Width="1.5*"/>
+                                </Grid.ColumnDefinitions>
+                                <TabControl Style="{StaticResource PanelTabControl}" x:Name="VarTabs">
+                                    <TabItem Header="局部变量" Style="{StaticResource PanelTab}">
+                                        <ListBox x:Name="LocalsList" Padding="4,0">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="110"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Msg.Note}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Type}"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </TabItem>
+                                    <TabItem x:Name="WatchTab" Header="监视" Style="{StaticResource PanelTab}">
+                                        <DockPanel>
+                                            <DockPanel DockPanel.Dock="Bottom" Margin="8,4,8,8">
+                                                <Button DockPanel.Dock="Right" Content="删除" Margin="6,0,0,0" Click="RemoveWatch_Click"/>
+                                                <TextBox x:Name="WatchBox" Height="28" KeyDown="WatchBox_KeyDown" ToolTip="输入表达式后回车添加监视，例如 a[i]、p->next、v.size()"/>
+                                            </DockPanel>
+                                            <ListBox x:Name="WatchList" Padding="4,0" KeyDown="WatchList_KeyDown">
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="130"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Msg.Note}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
+                                                            <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas"/>
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
+                                        </DockPanel>
+                                    </TabItem>
+                                </TabControl>
+                                <Border Grid.Column="1" Background="{DynamicResource Border.Main}"/>
+                                <TabControl Grid.Column="2" Style="{StaticResource PanelTabControl}">
+                                    <TabItem Header="调用栈" Style="{StaticResource PanelTab}">
+                                        <ListBox x:Name="StackList" Padding="4,0" DisplayMemberPath="Display" MouseDoubleClick="StackList_DoubleClick"/>
+                                    </TabItem>
+                                    <TabItem x:Name="BreakpointsTab" Header="断点" Style="{StaticResource PanelTab}">
+                                        <ListBox x:Name="BreakpointList" Padding="4,0" MouseDoubleClick="BreakpointList_DoubleClick" KeyDown="BreakpointList_KeyDown">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Ellipse Width="9" Height="9" Fill="{DynamicResource Breakpoint}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{Binding Location}" ToolTip="{Binding File}"/>
+                                                        <TextBlock Text="{Binding ConditionText}" Foreground="{DynamicResource Msg.Warning}" Margin="8,0,0,0"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                            <ListBox.ContextMenu>
+                                                <ContextMenu>
+                                                    <MenuItem Header="编辑条件…" Click="BreakpointListCondition_Click"/>
+                                                    <MenuItem Header="删除断点" Click="BreakpointListDelete_Click"/>
+                                                </ContextMenu>
+                                            </ListBox.ContextMenu>
+                                        </ListBox>
+                                    </TabItem>
+                                </TabControl>
+                                <Border Grid.Column="3" Background="{DynamicResource Border.Main}"/>
+                                <DockPanel Grid.Column="4">
+                                    <TextBlock DockPanel.Dock="Top" Text="求值 / 调试器输出" Style="{StaticResource PanelHeader}"/>
+                                    <TextBox DockPanel.Dock="Bottom" x:Name="EvalBox" Margin="8,4,8,8" Height="28" KeyDown="EvalBox_KeyDown"
+                                             ToolTip="输入表达式后回车求值，例如 a[i]、v.size()；也可输入 gdb 命令，以 - 开头为 MI 命令"/>
+                                    <TextBox x:Name="DebugLogBox" Style="{StaticResource LogBox}" FontSize="12"/>
+                                </DockPanel>
+                            </Grid>
+                        </TabItem>
+                        <TabItem x:Name="CpuTab" Header="CPU" Style="{StaticResource PanelTab}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*"/>
+                                    <ColumnDefinition Width="1"/>
+                                    <ColumnDefinition Width="1*"/>
+                                </Grid.ColumnDefinitions>
+                                <DockPanel>
+                                    <DockPanel DockPanel.Dock="Top">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Width="26" Height="24" FontSize="12" Content="&#xE7EE;" ToolTip="单步执行一条指令" Click="StepInstruction_Click" Margin="0,0,4,0"/>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Width="26" Height="24" FontSize="12" Content="&#xE72C;" ToolTip="刷新" Click="RefreshCpu_Click" Margin="0,0,4,0"/>
+                                        <TextBlock Text="反汇编（当前函数）" Style="{StaticResource PanelHeader}"/>
+                                    </DockPanel>
+                                    <ListBox x:Name="AsmList" Padding="4,0" FontFamily="Cascadia Mono, Consolas" FontSize="12">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock x:Name="t" Text="{Binding Display}"/>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                        <Setter TargetName="t" Property="Foreground" Value="{DynamicResource Msg.Warning}"/>
+                                                        <Setter TargetName="t" Property="FontWeight" Value="Bold"/>
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </DockPanel>
+                                <Border Grid.Column="1" Background="{DynamicResource Border.Main}"/>
+                                <DockPanel Grid.Column="2">
+                                    <TextBlock DockPanel.Dock="Top" Text="寄存器" Style="{StaticResource PanelHeader}"/>
+                                    <ListBox x:Name="RegisterList" Padding="4,0" FontFamily="Cascadia Mono, Consolas" FontSize="12">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="64"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Msg.Note}"/>
+                                                    <TextBlock x:Name="v" Grid.Column="1" Text="{Binding Value}"/>
+                                                </Grid>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Changed}" Value="True">
+                                                        <Setter TargetName="v" Property="Foreground" Value="{DynamicResource Msg.Error}"/>
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </DockPanel>
+                            </Grid>
+                        </TabItem>
+                        <TabItem x:Name="MemoryTab" Header="内存" Style="{StaticResource PanelTab}">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,6,8,4">
+                                    <TextBlock Text="地址/表达式" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBox x:Name="MemAddrBox" Width="220" Height="26" KeyDown="MemAddrBox_KeyDown" ToolTip="例如 &amp;a、arr、p、0x61fe10"/>
+                                    <TextBlock Text="字节数" VerticalAlignment="Center" Margin="12,0,8,0"/>
+                                    <ComboBox x:Name="MemSizeBox" Width="80" Height="26"/>
+                                    <Button Content="读取" Margin="10,0,0,0" Click="ReadMemory_Click"/>
+                                </StackPanel>
+                                <TextBox x:Name="MemoryBox" Style="{StaticResource LogBox}" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" FontSize="12"/>
+                            </DockPanel>
+                        </TabItem>
+                    </TabControl>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- 状态栏 -->
+        <Border Grid.Row="3" x:Name="StatusBarBorder" Background="{DynamicResource Bg.Chrome}" BorderBrush="{DynamicResource Border.Main}" BorderThickness="0,1,0,0" Padding="10,3">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <TextBlock x:Name="CaretText" Text="" Margin="14,0" Foreground="{DynamicResource Fg.Dim}"/>
+                    <TextBlock x:Name="EncodingText" Text="" Margin="14,0" Foreground="{DynamicResource Fg.Dim}"/>
+                    <TextBlock x:Name="LangText" Text="" Margin="14,0,4,0" Foreground="{DynamicResource Fg.Dim}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{DynamicResource Msg.Ok}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="StatusText" Text="就绪"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
