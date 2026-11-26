@@ -53,7 +53,7 @@ public sealed class AppSettings
 
     // ---- 编辑器 ----
     public string FontFamily { get; set; } = "Cascadia Mono, Consolas, Microsoft YaHei UI";
-    public double FontSize { get; set; } = 15;
+    public double FontSize { get; set; } = 16;
     public string Theme { get; set; } = "Dark";
     public int TabSize { get; set; } = 4;
     public bool UseSpaces { get; set; } = true;

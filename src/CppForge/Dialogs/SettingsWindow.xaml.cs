@@ -39,7 +39,7 @@ public partial class SettingsWindow : Window
         // 编辑器
         FontFamilyBox.Text = Result.FontFamily;
         FontSizeBox.SelectedItem = (int)Math.Round(Result.FontSize);
-        if (FontSizeBox.SelectedItem == null) FontSizeBox.SelectedItem = 15;
+        if (FontSizeBox.SelectedItem == null) FontSizeBox.SelectedItem = 16;
         TabSizeBox.SelectedItem = Result.TabSize;
         if (TabSizeBox.SelectedItem == null) TabSizeBox.SelectedItem = 4;
         UseSpaces.IsChecked = Result.UseSpaces;
@@ -343,7 +343,7 @@ public partial class SettingsWindow : Window
         if (dup != null) { MessageBox.Show(this, $"编译器配置名称重复：{dup.Key}", "选项", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
         Result.SaveBeforeCompile = SaveBefore.IsChecked == true;
         Result.FontFamily = string.IsNullOrWhiteSpace(FontFamilyBox.Text) ? "Consolas" : FontFamilyBox.Text.Trim();
-        Result.FontSize = FontSizeBox.SelectedItem is int fs ? fs : 15;
+        Result.FontSize = FontSizeBox.SelectedItem is int fs ? fs : 16;
         Result.TabSize = TabSizeBox.SelectedItem is int ts ? ts : 4;
         Result.UseSpaces = UseSpaces.IsChecked == true;
         Result.WordWrap = WordWrap.IsChecked == true;

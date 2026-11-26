@@ -818,7 +818,7 @@ public partial class MainWindow : Window
         "快捷键一览", MessageBoxButton.OK, MessageBoxImage.Information);
 
     void About_Click(object sender, RoutedEventArgs e) => MessageBox.Show(this,
-        "铸码 C++  1.1\n\n一个用 C# WPF 编写的轻量级 C/C++ 集成开发环境，\n参考小熊猫 C++（RedPanda-CPP / Dev-C++）的使用方式。\n\n" +
+        "铸码 C++  1.1\n\n一个用 C# WPF 编写的轻量级 C/C++ 集成开发环境，\n参考 DEV-C++ 的使用方式。\n\n" +
         "编辑器：AvalonEdit\n代码解析：内置 C/C++ 解析器\n编译器：MinGW-w64 GCC（内置增量编译 / Makefile / CMake）\n调试器：GDB/MI",
         "关于 铸码 C++", MessageBoxButton.OK, MessageBoxImage.Information);
 

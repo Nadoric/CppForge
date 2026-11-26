@@ -1,17 +1,17 @@
 <?xml version="1.0"?>
 <SyntaxDefinition name="C++-Dark" extensions=".c;.h;.cpp;.hpp;.cc;.cxx;.hh" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
-  <Color name="Comment" foreground="#6A9955" fontStyle="italic"/>
-  <Color name="String" foreground="#CE9178"/>
-  <Color name="Char" foreground="#D7BA7D"/>
-  <Color name="Escape" foreground="#D7BA7D"/>
-  <Color name="Number" foreground="#B5CEA8"/>
-  <Color name="Keyword" foreground="#C586C0" fontWeight="bold"/>
-  <Color name="Type" foreground="#4EC9B0"/>
-  <Color name="Constant" foreground="#569CD6"/>
-  <Color name="Preprocessor" foreground="#E8A35A"/>
-  <Color name="Std" foreground="#DCDCAA"/>
-  <Color name="Function" foreground="#DCDCAA"/>
-  <Color name="Operator" foreground="#D4D4D4"/>
+  <Color name="Comment" foreground="#7F9D7A" fontStyle="italic"/>
+  <Color name="String" foreground="#C3E88D"/>
+  <Color name="Char" foreground="#C3E88D"/>
+  <Color name="Escape" foreground="#FF5370"/>
+  <Color name="Number" foreground="#F78C6C"/>
+  <Color name="Keyword" foreground="#C792EA" fontWeight="bold"/>
+  <Color name="Type" foreground="#82AAFF"/>
+  <Color name="Constant" foreground="#FFCB6B"/>
+  <Color name="Preprocessor" foreground="#89DDFF"/>
+  <Color name="Std" foreground="#F78C6C"/>
+  <Color name="Function" foreground="#82AAFF"/>
+  <Color name="Operator" foreground="#89DDFF"/>
   <RuleSet name="StringRules">
     <Span color="Escape" begin="\\" end="."/>
   </RuleSet>
